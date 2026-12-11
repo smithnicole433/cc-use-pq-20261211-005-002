@@ -5,6 +5,14 @@ function capacityLine(row) {
     + 'h · 剩余 ' + row.remaining + 'h';
 }
 
+function loanBlock(row) {
+  if (!row.loanHours) return null;
+  const sources = row.loanSources.map(source => source.loanId + ' ' + source.hours + 'h').join('、');
+  return el('p', '定向借用冲抵 ' + row.loanHours + 'h（回执 ' + sources
+    + '，仅限本方案）· 冲抵后剩余 ' + row.remainingWithLoan + 'h',
+    row.remainingWithLoan < 0 ? 'problem' : 'loan-note');
+}
+
 export async function render(context) {
   const data = await context.get('allocation');
   const pane = el('section', undefined, 'pane');
@@ -19,9 +27,16 @@ export async function render(context) {
     usage.replaceChildren(el('h3', '可用容量'), ...budgets.map(row => {
       const detail = el('details');
       detail.append(el('summary', capacityLine(row), row.remaining < 0 ? 'problem' : undefined));
-      detail.append(row.uses.length ? listing(row.uses.map(use =>
-        use.course + ' · ' + use.sections + ' 节 · ' + use.hours + 'h · ' + use.members.join('、')))
-        : el('p', '本学期无占用', 'muted'));
+      const body = [];
+      const loan = loanBlock(row);
+      if (loan) body.push(loan);
+      if (row.uses.length) {
+        body.push(listing(row.uses.map(use =>
+          use.course + ' · ' + use.sections + ' 节 · ' + use.hours + 'h · ' + use.members.join('、'))));
+      } else {
+        body.push(el('p', '本学期无占用', 'muted'));
+      }
+      detail.append(...body);
       return detail;
     }));
     const offerings = data.offerings.filter(row => row.term === term);
@@ -35,8 +50,13 @@ export async function render(context) {
   const changed = data.changes.map(row =>
     row.pool + ' · 学期 ' + row.term + ' · ' + row.before + 'h → ' + row.after + 'h');
   content.append(usage, groups);
-  pane.append(el('h3', '资源占用'), el('p', data.passed ? '供给充足' : '存在资源超额',
+  pane.append(el('h3', '资源占用'), el('p', data.passed ? '供给充足（含本方案有效定向回执冲抵）' : '存在资源超额',
     data.passed ? 'muted' : 'problem'), labeled('核对学期', period), content);
+  if (data.loanBasis?.length) {
+    pane.append(el('h3', '本方案有效借用依据'), listing(data.loanBasis.map(item =>
+      item.loanId + ' · ' + (item.type === 'lab' ? '实验室' : '教学部') + '池 ' + item.pool
+      + ' · 第 ' + item.term + ' 学期 · ' + item.hours + 'h')));
+  }
   if (changed.length) pane.append(el('h3', '相对生效方案的变动'), listing(changed));
   refresh();
   return pane;

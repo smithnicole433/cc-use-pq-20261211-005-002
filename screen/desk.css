@@ -44,3 +44,25 @@ output { display: block; font-size: .88rem; min-height: 1.4em; }
   .directory, .workspace { padding: 12px; }
   [data-plans] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+.loan-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 10px; margin-block: 10px; }
+.loan-balances { display: grid; gap: 8px; margin-block: 8px 14px; }
+.loan-balance-card, .loan-card { min-width: 0; border: 1px solid #e3dac8; border-radius: 8px; padding: 10px 12px; background: #fbf8f1; }
+.loan-balance-card p, .loan-card p { margin: 5px 0; overflow-wrap: anywhere; }
+.loan-balance-card button { margin-top: 6px; }
+.loan-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.loan-target { font-weight: 600; color: #33284b; }
+.loan-status { display: inline-block; font-size: .78rem; line-height: 1.5; padding: 1px 9px; border-radius: 999px; background: #e7e0f2; color: #4e3b71; white-space: nowrap; }
+.loan-status.muted-pill { background: #efe9dd; color: #5d5666; }
+.loan-status.status-confirmed { background: #dceae0; color: #2f6b34; }
+.loan-status.status-withdrawn { background: #ece7e2; color: #6b6258; }
+.loan-status.status-expired, .loan-status.is-inactive { background: #f3e2dc; color: #8a3125; }
+.loan-actions { margin-top: 8px; }
+.loan-card output { display: block; font-size: .88rem; min-height: 1.2em; margin-top: 4px; overflow-wrap: anywhere; }
+.loan-form { grid-template-columns: minmax(0,1fr); }
+.loan-note { color: #4e3b71; font-size: .88rem; overflow-wrap: anywhere; }
+h4 { font-size: .95rem; margin: 10px 0 4px; }
+@media (max-width: 390px) {
+  .directory .actions { width: 100%; }
+  .directory .actions button { flex: 1 1 auto; }
+  .loan-filters { grid-template-columns: minmax(0,1fr); }
+}

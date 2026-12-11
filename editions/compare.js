@@ -4,6 +4,10 @@ function placementMap(snapshot) {
   return new Map(snapshot.plan.offerings.map(item => [item.course, item.term]));
 }
 
+function loanSummary(snapshot) {
+  return (snapshot.audit?.loanBasis ?? []).map(item => ({ ...item }));
+}
+
 export function compareEditions(before, after) {
   const earlier = placementMap(before);
   const later = placementMap(after);
@@ -18,6 +22,7 @@ export function compareEditions(before, after) {
       return previous === next ? [] : [{ course, before: previous, after: next }];
     }),
     resources: capacityChanges(before.audit.capacity, after.audit.capacity),
+    loans: { before: loanSummary(before), after: loanSummary(after) },
     portfolios: [before.audit.comparableEditions, after.audit.comparableEditions]
   };
 }

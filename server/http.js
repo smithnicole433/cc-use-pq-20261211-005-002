@@ -74,6 +74,9 @@ async function api(store, req, res, url) {
     return sendJSON(res, 200, store.publishedPool(queryNumber(url.searchParams, 'term'),
       url.searchParams.get('type'), url.searchParams.get('id')));
   }
+  if (url.pathname === '/api/loans') {
+    return sendJSON(res, 200, store.loanBoard());
+  }
   if (url.pathname === '/api/catalog') {
     return sendJSON(res, 200, store.catalog.inDependencyOrder().map(course => ({
       id: course.id, title: course.title

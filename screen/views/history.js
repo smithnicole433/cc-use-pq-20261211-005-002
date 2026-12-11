@@ -1,5 +1,11 @@
 import { button, chooser, el, labeled, listing } from '../elements.js';
 
+function loanBasisLines(loans) {
+  return (loans ?? []).map(item => '借用依据（发版当刻冻结）：' + item.loanId + ' · '
+    + (item.type === 'lab' ? '实验室池 ' : '教学部池 ') + item.pool + ' · 第 ' + item.term
+    + ' 学期 · 定向 ' + item.planId + ' · ' + item.hours + 'h');
+}
+
 function renderEdition(snapshot) {
   const { plan, note, stamp, audit } = snapshot;
   const pane = el('div');
@@ -9,7 +15,8 @@ function renderEdition(snapshot) {
       '招生 ' + plan.entrants + ' 人',
       '基础 ' + audit.degree.foundationCredits + ' 学分',
       ...Object.values(plan.signatures).map(signature => signature.note),
-      ...plan.offerings.map(row => row.course + ' · 第 ' + row.term + ' 学期')
+      ...plan.offerings.map(row => row.course + ' · 第 ' + row.term + ' 学期'),
+      ...loanBasisLines(audit.loanBasis)
     ]));
   return pane;
 }
@@ -25,6 +32,12 @@ function renderCompare(delta) {
   if (delta.resources.length) {
     panel.append(el('h3', '资源使用差异'), listing(delta.resources.map(row =>
       row.pool + ' · 第 ' + row.term + ' 学期 · ' + row.before + 'h → ' + row.after + 'h')));
+  }
+  const loanBefore = loanBasisLines(delta.loans?.before);
+  const loanAfter = loanBasisLines(delta.loans?.after);
+  if (loanBefore.length || loanAfter.length) {
+    panel.append(el('h3', '发版当刻借用依据（不随到期改写）'),
+      listing([...loanBefore.map(line => '基准版：' + line), ...loanAfter.map(line => '对照版：' + line)]));
   }
   return panel;
 }

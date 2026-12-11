@@ -163,6 +163,21 @@ document.querySelector('[data-supply]').addEventListener('click', async () => {
     if (turn === requestId) state(error.message, true);
   }
 });
+document.querySelector('[data-loans]').addEventListener('click', async () => {
+  const turn = ++requestId;
+  current = undefined;
+  markSelection();
+  selection.replaceChildren();
+  state('正在读取借用台账');
+  try {
+    const panel = await import('./views/loans.js');
+    if (turn !== requestId) return;
+    const content = await panel.render({ get, active: () => turn === requestId });
+    if (turn === requestId) view.replaceChildren(content);
+  } catch (error) {
+    if (turn === requestId) state(error.message, true);
+  }
+});
 next.addEventListener('click', () => loadDirectory(page.next));
 first.addEventListener('click', () => loadDirectory());
 
